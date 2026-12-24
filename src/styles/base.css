@@ -1,0 +1,102 @@
+#root {
+  container-type: inline-size;
+}
+.app {
+  --bg: #f7f6f1;
+  --fg: #292925;
+  --brand: #45453f;
+  --label: #64645e;
+  --key: #fbfaf6;
+  --edge: #e7e5de;
+  --hover: #eae9e2;
+  --down: #dfded7;
+  --curve: 12px;
+  --size: 16px;
+  --height: 58px;
+  box-sizing: border-box;
+  --page: #fff;
+  --selected: #f1e5da;
+  --accent: #ab4b21;
+  --navw: 210px;
+  position: relative;
+  overflow: hidden;
+  height: 100dvh;
+  width: 100%;
+  min-height: var(--height);
+  background: var(--bg);
+  color: var(--fg);
+  font:
+    400 var(--size)/1.4 'Segoe UI',
+    'Microsoft YaHei UI',
+    'Microsoft YaHei',
+    sans-serif;
+  user-select: none;
+}
+.app[data-theme='dark'] {
+  --bg: #252522;
+  --fg: #f2f1ec;
+  --brand: #f4f3ee;
+  --label: #d2d1ca;
+  --key: #2d2d2a;
+  --edge: #41413b;
+  --hover: #3e3e38;
+  --down: #484840;
+  --page: #1e1e1c;
+  --selected: #48392f;
+  --accent: #f2a574;
+  color-scheme: dark;
+}
+.app button {
+  appearance: none;
+  border: 0;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border-radius: var(--curve);
+  padding: 0;
+  height: 38px;
+  width: 42px;
+  transition: background-color 0.1s ease;
+  cursor: default;
+}
+.app svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.app button:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.app button:active {
+  background: var(--down);
+}
+.app button:focus-visible {
+  outline: 2px solid var(--label);
+  outline-offset: 1px;
+}
+.app * {
+  box-sizing: border-box;
+}
+.app [hidden] {
+  display: none !important;
+}
+.app input[type='checkbox'] {
+  accent-color: var(--accent);
+}
+.app .warning {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: var(--bg);
+  color: var(--accent);
+  padding: 12px;
+}
