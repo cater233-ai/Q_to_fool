@@ -1,3 +1,6 @@
+import { questionLabel } from '../study/questions'
+import { buildHistory } from './history'
+import { loadProfile } from '../../app/persistence'
 import type { AgentProfile, ChatMessage, ChatSession } from '../../contracts/desktop'
 import { ask, desktop, saveProfile, stop } from '../../services/desktop'
 import { newThread, state, update } from '../../stores/workspace'
@@ -20,13 +23,14 @@ export function deleteThread(id: string) {
 
 export async function configure(profile: AgentProfile, key: string, clear: boolean) {
   if (!desktop) throw Error('请在 Windows 应用中配置服务。')
-  const saved = await saveProfile({
-    profile,
-    key: key || null,
-    clear,
-  })
-  update({ profile: saved[0], hasKey: saved[1] })
-  return saved[0]
+  try {
+    const [saved, hasKey] = await saveProfile({ profile, key: key || null, clear })
+    update({ profile: saved, hasKey, profileWarning: '' })
+    return saved
+  } catch (error) {
+    await loadProfile()
+    throw error
+  }
 }
 export function cancel(id: string) {
   const requestId = state().pending[id]
@@ -48,32 +52,13 @@ export async function sendMessage(input: string) {
   const messages = [...t.messages, user]
   editThread(t.id, {
     messages,
-    endpoint: profile.base,
     draft: '',
     title: t.renamed || t.messages.length ? t.title : Array.from(text).slice(0, 22).join(''),
   })
   update((s) => ({ pending: { ...s.pending, [t.id]: id } }))
   let reply: ChatMessage
   try {
-    const history = messages
-      .filter((m, i) => !m.failed && !(m.role === 'user' && messages[i + 1]?.failed))
-      .slice(-24)
-      .map((m) => {
-        const receipts = m.actions
-          ?.map((a) => a.receipt)
-          .filter(Boolean)
-          .join('、')
-        const oldContext =
-          share && m !== user && m.context && m.context !== '{}'
-            ? '上轮数据 ' + m.context + '\n'
-            : ''
-        return {
-          role: m.role,
-          content:
-            oldContext + m.text.slice(0, 10000) + (receipts ? '\n操作结果：' + receipts : ''),
-        }
-      })
-    if (history[0].role === 'assistant') history.shift()
+    const history = buildHistory(messages, share)
     const result = await ask({
       id,
       base: profile.base,
@@ -87,6 +72,7 @@ export async function sendMessage(input: string) {
   if (latest && state().pending[t.id] === id) {
     editThread(t.id, {
       messages: [...latest.messages, reply],
+      endpoint: reply.failed ? latest.endpoint : profile.base,
       draft: reply.failed && !latest.draft ? text : latest.draft,
     })
   }
@@ -111,7 +97,7 @@ export function tutor(mode: 'hint' | 'why' | 'review') {
     review: '根据我的错题分布给我一个短复习计划，并提议开始错题练习。',
   }
   editThread(state().active, {
-    draft: mode === 'review' ? prompt.review : q.id + ' ' + prompt[mode],
+    draft: mode === 'review' ? prompt.review : questionLabel(q.id) + ' ' + prompt[mode],
   })
   update({ chat: true })
 }

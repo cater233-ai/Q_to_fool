@@ -29,6 +29,32 @@
   width: 39px;
   height: 39px;
 }
+@media (hover: hover) {
+  .app .qtf-tools button:hover {
+    border-color: color-mix(in srgb, var(--label) 20%, var(--edge));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app .qtf-tools svg {
+    transition:
+      rotate 210ms cubic-bezier(0.2, 0.75, 0.25, 1),
+      scale 110ms ease-out;
+  }
+  .app .qtf-tools button:active svg {
+    scale: 0.9;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .app .qtf-tools button:hover .lucide-rotate-cw {
+    rotate: 45deg;
+  }
+  .app .qtf-tools button:hover .lucide-sun {
+    rotate: 22.5deg;
+  }
+  .app .qtf-tools button:hover .lucide-moon {
+    rotate: -14deg;
+  }
+}
 .app .qtf-window {
   margin-left: 16px;
   gap: 5px;
@@ -46,8 +72,11 @@
   height: 16px;
   stroke-width: 1.45;
 }
-.app .qtf-window .qtf-x:hover {
-  background: #c42b1c;
+.app .qtf-window .qtf-x {
+  --button-hover: #c42b1c;
+  --button-down: #aa2215;
+}
+.app .qtf-window .qtf-x:is(:hover, :active) {
   color: #fff;
 }
 @container (max-width:737px) {
@@ -134,7 +163,8 @@
   padding: 0 4px 0 18px;
   border-bottom: 1px solid var(--edge);
 }
-.app .qtf-menu button[aria-expanded='true'] {
+.app .qtf-menu button:where([aria-expanded='true']) {
+  --button-hover: var(--down);
   background: var(--hover);
   color: var(--fg);
 }
@@ -174,7 +204,7 @@
   transition:
     padding-inline var(--fold-motion),
     gap var(--fold-motion),
-    background-color 100ms ease;
+    var(--button-transition);
 }
 .app .rail button svg {
   width: 18px;
@@ -452,9 +482,6 @@
 }
 .app .rail button {
   flex-shrink: 0;
-}
-.app .frame {
-  height: 58px;
 }
 .app .frame svg {
   pointer-events: none;

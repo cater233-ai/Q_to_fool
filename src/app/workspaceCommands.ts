@@ -1,5 +1,7 @@
+import { useBanks } from '../features/banks/catalog.ts'
 import type { DesktopCommands } from '../contracts/desktop.ts'
 import { setMemoryCards } from '../features/plugins/memoryCards.ts'
+import { setUiPlugin } from '../features/plugins/uiRegistry.ts'
 import { cardsId, pages, resolveAction, type Page } from '../features/study/study.ts'
 import { defaultGroups, openSettings, state, study, update } from '../stores/workspace.ts'
 
@@ -21,17 +23,19 @@ export function registerWorkspaceCommands(commands: DesktopCommands) {
   for (const page of Object.keys(pages) as Page[]) {
     commands.register(`nav.${page}`, () => {
       if (page === cardsId && !state().study.cards) throw Error('记忆卡片未启用')
+      if (page === 'bank') useBanks.setState({ selected: null })
       study({ page })
     })
   }
   commands.register('study.action', (action) => {
     const plan = resolveAction(state().study, action)
     if (!plan) throw Error('学习操作已不可用')
+    if (plan.patch.page === 'bank') useBanks.setState({ selected: null })
     study(plan.patch)
   })
   commands.register('plugin.enable', ({ pluginId, enabled }) => {
-    if (pluginId !== 'memory') throw Error('未安装该插件')
-    setMemoryCards(enabled)
+    if (pluginId === 'memory') setMemoryCards(enabled)
+    else setUiPlugin(pluginId, enabled)
   })
 
   commands.register('sidebar.compact', (compact) => update({ compact }))

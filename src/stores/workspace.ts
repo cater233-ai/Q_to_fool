@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { defaultLayout, type HomeLayout } from '../features/home/layout.ts'
 import { initialStudy, type Study, type Page } from '../features/study/study.ts'
 import type { AgentProfile, ChatSession, PanelId, SettingsPage } from '../contracts/desktop'
 
@@ -16,6 +17,8 @@ export const newThread = (): ChatSession => ({
 const first = newThread()
 const emptyProfile: AgentProfile = { base: '', api: 'chat/completions', model: '', tools: true }
 export interface Local {
+  enabledUiPlugins: readonly string[]
+  homeLayout: HomeLayout
   study: Study
   sessions: ChatSession[]
   active: string
@@ -27,14 +30,18 @@ export interface Local {
 }
 interface State extends Local {
   profile: AgentProfile
-  hasKey: boolean
+  hasKey: boolean | null
   chat: boolean
   panel: PanelId | null
   tab: SettingsPage
   pending: Record<string, string | undefined>
-  warning: string
+  saveBlocked: boolean
+  saveWarning: string
+  profileWarning: string
 }
 export const useApp = create<State>(() => ({
+  enabledUiPlugins: [],
+  homeLayout: defaultLayout,
   study: initialStudy,
   sessions: [first],
   active: first.id,
@@ -47,9 +54,11 @@ export const useApp = create<State>(() => ({
   hasKey: false,
   chat: false,
   panel: null,
-  tab: 'sidebar',
+  tab: 'account',
   pending: {},
-  warning: '',
+  saveBlocked: false,
+  saveWarning: '',
+  profileWarning: '',
 }))
 export const state = useApp.getState
 export const update = useApp.setState

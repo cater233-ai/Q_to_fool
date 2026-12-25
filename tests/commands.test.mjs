@@ -5,6 +5,7 @@ import { registerWorkspaceCommands } from '../src/app/workspaceCommands.ts'
 import { decide, resolveProposal } from '../src/features/agent/actions.ts'
 import { cardsId } from '../src/features/study/study.ts'
 import { state, update, useApp } from '../src/stores/workspace.ts'
+import { registerUiPlugin, useUiPlugins } from '../src/features/plugins/uiRegistry.ts'
 
 registerWorkspaceCommands(commands)
 const base = 'https://example.invalid/v1'
@@ -40,6 +41,23 @@ test('操作可注销，重复注册和未接入操作不会覆盖已有处理�
   assert.equal(commands.has('data.restore'), false)
   await assert.rejects(commands.invoke('data.restore'))
   await assert.rejects(commands.invoke('constructor'))
+})
+test('界面插件可启停、注销，不改用户首页布局，也不允许占用已有 ID', async () => {
+  const original = state().homeLayout
+  const plugin = { id: 'sample', name: '测试', description: '', regions: { page: () => null } }
+  const unregister = registerUiPlugin(plugin)
+  assert.throws(() => registerUiPlugin(plugin))
+  assert.throws(() => registerUiPlugin({ ...plugin, id: 'memory' }))
+  const enable = (enabled) => commands.invoke('plugin.enable', { pluginId: 'sample', enabled })
+  await enable(true)
+  await enable(true)
+  assert.deepEqual(state().enabledUiPlugins, ['sample'])
+  await enable(false)
+  assert.deepEqual(state().enabledUiPlugins, [])
+  assert.equal(state().homeLayout, original)
+  unregister()
+  assert.equal(useUiPlugins.getState().length, 0)
+  await assert.rejects(enable(true))
 })
 test('左栏操作支持同组排序、跨组移动、移除分类并恢复默认布局', async () => {
   await commands.invoke('sidebar.move', { id: 'home', groupId: 'main', after: 'bank' })
@@ -136,5 +154,5 @@ test('确认插件操作时重新检查状态，重复启用不会重复添加�
   await decide(0, 1, true)
   assert.equal(receipt(1), undefined)
   await decide(0, 2, true)
-  assert.deepEqual(state().study.review, ['Q1'])
+  assert.deepEqual(state().study.review, [1])
 })

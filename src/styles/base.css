@@ -10,6 +10,7 @@
   --edge: #e7e5de;
   --hover: #eae9e2;
   --down: #dfded7;
+  --button-transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
   --curve: 12px;
   --size: 16px;
   --height: 58px;
@@ -59,7 +60,7 @@
   padding: 0;
   height: 38px;
   width: 42px;
-  transition: background-color 0.1s ease;
+  transition: var(--button-transition);
   cursor: default;
 }
 .app svg {
@@ -72,12 +73,25 @@
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-.app button:hover {
-  background: var(--hover);
-  color: var(--fg);
+@media (hover: hover) {
+  .app button:enabled:hover:where(:not(.splitter)) {
+    background-color: var(--button-hover, var(--hover));
+  }
 }
-.app button:active {
-  background: var(--down);
+.app button:enabled:active:where(:not(.splitter)) {
+  background-color: var(--button-down, var(--down));
+  transition-duration: 60ms;
+}
+.app :is(.content .primary, .composer .send) {
+  --button-hover: color-mix(in srgb, var(--brand) 88%, var(--page));
+  --button-down: color-mix(in srgb, var(--brand) 78%, var(--page));
+}
+.app .prefs button[aria-pressed='true'],
+.app .proposal .approve,
+.app .chat-note button,
+.app .new-session[data-created='true'] {
+  --button-hover: color-mix(in srgb, var(--selected) 90%, var(--accent));
+  --button-down: color-mix(in srgb, var(--selected) 82%, var(--accent));
 }
 .app button:focus-visible {
   outline: 2px solid var(--label);
@@ -93,6 +107,11 @@
   accent-color: var(--accent);
 }
 .app .warning {
+  z-index: 3;
+  pointer-events: none;
+  max-width: min(480px, 90%);
+  border: 1px solid var(--edge);
+  border-radius: var(--curve);
   position: absolute;
   bottom: 8px;
   right: 8px;

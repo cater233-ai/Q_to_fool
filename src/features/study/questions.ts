@@ -1,50 +1,25 @@
-export const questions = [
-  {
-    id: 'Q1',
-    topic: '队列',
-    text: '队列从队头到队尾依次为 3、5、8、2。先出队一次，再将 7 入队。现在的队头元素是哪个数？',
-    options: ['3', '5', '8', '7'],
-    answer: 1,
-    why: '3 先离开队头，7 从队尾加入。新队列为 5、8、2、7，队头是 5。',
-  },
-  {
-    id: 'Q2',
-    topic: '栈',
-    text: '将 1、2、3 依次压入空栈，弹出两次后栈顶是什么？',
-    options: ['3', '2', '1', '空栈'],
-    answer: 2,
-    why: '后进先出，依次弹出 3 和 2，留下 1。',
-  },
-  {
-    id: 'Q3',
-    topic: '队列',
-    text: '打印任务按到达顺序执行，适合使用哪种结构？',
-    options: ['栈', '队列', '集合', '二叉搜索树'],
-    answer: 1,
-    why: '队列先进先出，最早到达的任务先执行。',
-  },
-  {
-    id: 'Q4',
-    topic: '栈',
-    text: '编辑器实现撤销功能时，应该先撤销哪一步？',
-    options: ['最早的操作', '耗时最长的操作', '最近的操作', '随机一步'],
-    answer: 2,
-    why: '栈顶保存最近一次操作，弹栈可按相反顺序回退。',
-  },
-  {
-    id: 'Q5',
-    topic: '队列',
-    text: '一个空队列依次入队 4、6，出队一次后再入队 9。此时队尾是什么？',
-    options: ['4', '6', '空队列', '9'],
-    answer: 3,
-    why: '4 出队后还剩 6，9 从队尾加入。',
-  },
-  {
-    id: 'Q6',
-    topic: '双端队列',
-    text: '哪种结构允许在两端插入和删除元素？',
-    options: ['双端队列', '普通队列', '栈', '单向循环队列'],
-    answer: 0,
-    why: '双端队列的两端都支持插入和删除。',
-  },
-]
+import { create } from 'zustand'
+import type { Question } from '../../contracts/catalog.ts'
+import seed from './catalog.json' with { type: 'json' }
+
+// Web 预览使用内置数据，桌面启动时由 SQLite 返回的题目替换。
+function indexQuestions(items: readonly Question[]) {
+  const byId = new Map(items.map((q) => [q.id, q]))
+  if (!byId.size || byId.size !== items.length) throw Error('题目目录为空或有重复编号')
+  return { items, byId }
+}
+
+export const useQuestions = create(() => indexQuestions(seed.questions))
+export const installQuestions = (items: readonly Question[]) =>
+  useQuestions.setState(indexQuestions(items))
+export const allQuestions = () => useQuestions.getState().items
+export const question = (id: number) => useQuestions.getState().byId.get(id)
+export const questionLabel = (id: number) => '#' + id
+
+// 兼容旧版工作区和历史操作中的 Q1，显示格式统一为 #1。
+export function questionId(value: unknown): number | undefined {
+  if (typeof value === 'string' && !/^(?:#|Q)?[1-9]\d*$/.test(value)) return
+  if (typeof value !== 'string' && typeof value !== 'number') return
+  const id = typeof value === 'number' ? value : Number(value.replace(/^[#Q]/, ''))
+  return Number.isSafeInteger(id) && id > 0 ? id : undefined
+}

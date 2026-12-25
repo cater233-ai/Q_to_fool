@@ -51,9 +51,6 @@
   font-size: 14px;
   color: var(--brand);
 }
-.app .chat button:hover:enabled {
-  background: var(--hover);
-}
 .app .chat button:disabled {
   opacity: 0.4;
 }
@@ -83,8 +80,29 @@
 .app .chat-heading button {
   flex: none;
 }
-.app .chat .history-btn[aria-pressed='true'] {
-  background: var(--hover);
+.app .chat .history-btn:where([aria-pressed='true']) {
+  background: var(--bg);
+}
+.app .chat-heading .new-session {
+  display: grid;
+  gap: 0;
+}
+.app .new-session span {
+  display: flex;
+  justify-content: center;
+  min-width: 3em;
+  align-items: center;
+  gap: 6px;
+  grid-area: 1 / 1;
+  transition: opacity 120ms ease;
+}
+.app .new-session[data-created='true'] {
+  background: var(--selected);
+  color: var(--accent);
+}
+.app .new-session[data-created='true'] span:first-child,
+.app .new-session[data-created='false'] span:last-child {
+  opacity: 0;
 }
 .app .thread,
 .app .sessions {
@@ -175,9 +193,6 @@
   padding: 0;
   background: var(--brand);
   color: var(--page);
-}
-.app .composer .send:enabled:hover {
-  background: var(--fg);
 }
 .app .sessions {
   padding: 9px;

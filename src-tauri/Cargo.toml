@@ -20,5 +20,14 @@ rusqlite = { version = "0.37", features = ["bundled"] }
 tokio = { version = "1", features = ["sync", "macros", "time"] }
 keyring = { version = "3", features = ["windows-native"] }
 
+sqlx-core = { version = "0.8.6", features = ["_rt-tokio", "_tls-native-tls", "any"] }
+sqlx-postgres = { version = "0.8.6", features = ["any"] }
+sqlx-mysql = { version = "0.8.6", features = ["any"] }
+uuid = { version = "1", features = ["v4"] }
+
 [features]
 custom-protocol = ["tauri/custom-protocol"]
+
+[target."cfg(windows)".dependencies]
+rfd = { version = "0.15", default-features = false }
+tauri-plugin-single-instance = "2"

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { settingTarget } from './settingsIndex'
 import { useApp } from '../stores/workspace'
 import { commands } from '../services/commands'
 
@@ -9,14 +10,16 @@ export function Categories() {
     <>
       <p className="muted">拖动左栏按钮调整顺序或分类。移除分类时，按钮会移到第一组。</p>
       {groups.map((g, i) => (
-        <div key={g.id} className="row">
+        <div key={g.id} className="row" {...settingTarget('groups')}>
           <input
+            key={g.name}
             aria-label="分类名"
             defaultValue={g.name}
             maxLength={18}
             onBlur={(e) => {
               const input = e.currentTarget
               input.value = input.value.trim()
+              if (input.value === g.name) return
               void commands
                 .invoke('sidebar.group.rename', { id: g.id, name: input.value })
                 .catch(() => {
@@ -46,7 +49,7 @@ export function Categories() {
           </button>
         </div>
       ))}
-      <div className="row">
+      <div className="row" {...settingTarget('addGroup')}>
         <input
           placeholder="新分类名称"
           value={name}
@@ -60,7 +63,9 @@ export function Categories() {
           添加分类
         </button>
       </div>
-      <button onClick={() => commands.invoke('sidebar.reset')}>恢复默认布局</button>
+      <button {...settingTarget('resetGroups')} onClick={() => commands.invoke('sidebar.reset')}>
+        恢复默认布局
+      </button>
     </>
   )
 }

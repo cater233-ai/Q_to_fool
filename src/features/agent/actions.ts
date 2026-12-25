@@ -9,6 +9,11 @@ export function resolveProposal(study: Study, action: Proposal) {
   const { operation, target } = action
   if (action.receipt || typeof target !== 'string' || !target || target.length > 100) return null
   switch (operation) {
+    // 内容页目前仅展示标题，保留内部学习接口，暂不向模型承诺已显示结果。
+    case 'search':
+    case 'practice':
+    case 'flashcards':
+      return null
     case 'panel': {
       if (!Object.hasOwn(panels, target)) return null
       const panel = target as keyof typeof panels
@@ -50,7 +55,10 @@ export function resolveProposal(study: Study, action: Proposal) {
       const plan = resolveAction(study, action)
       return (
         plan && {
-          label: plan.label,
+          label:
+            operation === 'favorite' || operation === 'review'
+              ? plan.label + '（仅保存记录）'
+              : plan.label,
           run: () => commands.invoke('study.action', { operation, target }),
         }
       )

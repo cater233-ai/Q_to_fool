@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { settingTarget } from '../../dialogs/settingsIndex'
 import type { AgentProfile } from '../../contracts/desktop'
 import { ask } from '../../services/desktop'
 import { useApp } from '../../stores/workspace'
@@ -39,7 +40,7 @@ export function AgentConfig() {
   }
   return (
     <>
-      <label className="field">
+      <label className="field" {...settingTarget('api')}>
         接口类型
         <select
           value={form.api}
@@ -49,7 +50,7 @@ export function AgentConfig() {
           <option value="responses">OpenAI Responses</option>
         </select>
       </label>
-      <label className="field">
+      <label className="field" {...settingTarget('base')}>
         API 地址
         <input
           placeholder="https://example.com/v1"
@@ -61,7 +62,7 @@ export function AgentConfig() {
           }}
         />
       </label>
-      <label className="field">
+      <label className="field" {...settingTarget('model')}>
         模型
         <input
           placeholder="服务商提供的模型名称"
@@ -69,16 +70,18 @@ export function AgentConfig() {
           onChange={(e) => set({ ...form, model: e.target.value })}
         />
       </label>
-      <label className="field">
+      <label className="field" {...settingTarget('key')}>
         API Key
         <input
           autoComplete="new-password"
           type="password"
           disabled={clear}
           placeholder={
-            hasKey && profile.base === form.base
-              ? '已保存，留空沿用'
-              : '可选，仅存入 Windows 凭据管理器'
+            hasKey === null && profile.base === form.base
+              ? '无法读取凭据，请检查凭据管理器'
+              : hasKey && profile.base === form.base
+                ? '已保存，留空沿用'
+                : '可选，仅存入 Windows 凭据管理器'
           }
           value={key}
           onChange={(e) => secret(e.target.value)}
@@ -90,7 +93,7 @@ export function AgentConfig() {
           移除此地址的密钥
         </label>
       )}
-      <label className="check">
+      <label className="check" {...settingTarget('tools')}>
         <input
           type="checkbox"
           checked={form.tools}
@@ -102,7 +105,11 @@ export function AgentConfig() {
         使用自定义服务时，消息与勾选的学习数据将发往该地址。不支持工具的服务可关闭操作提议。
       </p>
       <div className="buttons">
-        <button disabled={busy || !!Object.keys(pending).length} onClick={() => save(true)}>
+        <button
+          {...settingTarget('testAgent')}
+          disabled={busy || !!Object.keys(pending).length}
+          onClick={() => save(true)}
+        >
           保存并测试
         </button>
         <button

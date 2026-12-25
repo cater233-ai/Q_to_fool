@@ -21,6 +21,12 @@ pub(crate) fn update(base: &str, key: Option<String>, clear: bool) -> Result<(),
         if token.chars().any(char::is_control) {
             return Err("密钥格式不正确".into());
         }
+        #[cfg(windows)]
+        if token.trim().encode_utf16().count() > 1280 {
+            return Err(
+                "API Key 超出 Windows 凭据管理器的上限（1280 个 UTF-16 代码单元）。".into(),
+            );
+        }
         entry
             .set_password(token.trim())
             .map_err(|_| "无法写入 Windows 凭据管理器")?;

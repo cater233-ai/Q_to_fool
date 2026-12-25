@@ -7,8 +7,9 @@ export const panels: Record<PanelId, string> = {
   help: '帮助',
 }
 export const settings: Record<SettingsPage, string> = {
-  sidebar: '左栏分类',
+  account: '账户',
   general: '通用',
+  sidebar: '左栏分类',
   database: '数据库',
   data: '数据管理',
   keys: '快捷键',

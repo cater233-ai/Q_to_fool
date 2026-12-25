@@ -3,7 +3,7 @@ use crate::database::Store;
 use tauri::State;
 
 #[tauri::command]
-pub(crate) fn get_profile(store: State<Store>) -> Result<Option<(Profile, bool)>, String> {
+pub(crate) fn get_profile(store: State<Store>) -> Result<Option<(Profile, Option<bool>)>, String> {
     agent::get_profile(&store)
 }
 

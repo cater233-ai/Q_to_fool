@@ -81,6 +81,8 @@
 }
 .app .prefs {
   flex: 0 0 164px;
+  overflow: auto;
+  scrollbar-width: thin;
   padding: 16px 10px;
   background: var(--bg);
   display: flex;
@@ -88,6 +90,7 @@
   gap: 4px;
 }
 .app .prefs button {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -97,7 +100,7 @@
   height: 40px;
   border-radius: 9px;
 }
-.app .prefs button[aria-pressed='true'] {
+.app .prefs button:where([aria-pressed='true']) {
   background: var(--selected);
   color: var(--accent);
   font-weight: 600;
@@ -161,9 +164,6 @@
   border-radius: 8px;
   white-space: nowrap;
 }
-.app .content button:hover {
-  background: var(--hover);
-}
 .app .content button:disabled {
   opacity: 0.42;
 }
@@ -177,16 +177,16 @@
   padding: 0;
   background: none;
 }
-.app .content .small:hover {
-  background: var(--hover);
-}
 .app .content .toggle {
   width: 36px;
   height: 21px;
   padding: 3px;
   border-radius: 12px;
   justify-content: start;
-  background: var(--label);
+  --track: var(--label);
+  --button-hover: color-mix(in srgb, var(--track) 84%, var(--fg));
+  --button-down: color-mix(in srgb, var(--track) 72%, var(--fg));
+  background: var(--track);
 }
 .app .toggle:before {
   content: '';
@@ -196,8 +196,15 @@
   width: 15px;
 }
 .app .content .toggle[aria-checked='true'] {
-  justify-content: end;
-  background: var(--accent);
+  --track: var(--accent);
+}
+.app .toggle[aria-checked='true']::before {
+  translate: 100% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app .toggle::before {
+    transition: translate 160ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
 }
 .app .content input,
 .app .content select {
@@ -263,6 +270,7 @@
   }
   .app .prefs {
     flex: 0 0 auto;
+    max-height: 35%;
     flex-direction: row;
     padding: 6px 10px;
     gap: 2px;
@@ -304,4 +312,41 @@
 }
 .app .content {
   user-select: text;
+}
+.app .leave {
+  width: min(460px, 92%);
+  background: var(--page);
+  color: var(--fg);
+  padding: 22px;
+  border: 1px solid var(--edge);
+  border-radius: var(--curve);
+  box-shadow: 0 12px 40px #0002;
+}
+.app .leave::backdrop {
+  background: #17161426;
+  backdrop-filter: blur(4px);
+}
+.app .leave h2 {
+  font-size: 17px;
+  margin: 0;
+}
+.app .leave p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--label);
+}
+.app .leave footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.app .leave button {
+  width: auto;
+  padding: 0 12px;
+  background: var(--bg);
+  font-size: 14px;
+}
+.app .leave button:last-child {
+  color: var(--accent);
 }

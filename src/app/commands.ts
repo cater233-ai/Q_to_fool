@@ -1,9 +1,11 @@
+import { registerBankCommands } from '../features/banks/catalog'
 import { cancel, createThread, deleteThread, editThread, sendMessage } from '../features/agent/chat'
 import { commands } from '../services/commands'
-import { desktop } from '../services/desktop'
+import { desktop, writeBank, writeQuestionTags } from '../services/desktop'
 import { state, update } from '../stores/workspace'
-import { flush } from './persistence'
+import { requestRefresh } from './persistence'
 import { registerWorkspaceCommands } from './workspaceCommands'
+import { readLayout } from '../features/home/layout'
 
 function requireSession(id: string) {
   if (!state().sessions.some((t) => t.id === id)) throw Error('会话不存在')
@@ -11,10 +13,16 @@ function requireSession(id: string) {
 
 export function registerAppCommands() {
   registerWorkspaceCommands(commands)
-  commands.register('view.refresh', async () => {
-    if (Object.keys(state().pending).length) return
-    await flush()
-    if (!state().warning) location.reload()
+  registerBankCommands(
+    commands,
+    desktop ? writeBank : undefined,
+    desktop ? writeQuestionTags : undefined,
+  )
+  commands.register('view.refresh', requestRefresh)
+  commands.register('home.layout', (layout) => {
+    const homeLayout = readLayout(layout)
+    if (!desktop) localStorage.setItem('qtf-home-layout', JSON.stringify(homeLayout))
+    update({ homeLayout })
   })
   if (desktop) {
     const win = desktop

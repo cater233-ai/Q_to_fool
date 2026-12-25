@@ -19,6 +19,7 @@
         "minWidth": 780,
         "minHeight": 590,
         "dragDropEnabled": false,
+        "browserAcceleratorKeys": false,
         "decorations": false,
         "center": true
       }

@@ -1,6 +1,9 @@
+import type { BankInput } from './catalog.ts'
+import type { HomeLayout } from '../features/home/layout.ts'
+
 /** 应用操作契约。此文件只描述类型，不依赖 React 或 Tauri。 */
 export type PanelId = 'view' | 'plugins' | 'settings' | 'help'
-export type SettingsPage = 'sidebar' | 'general' | 'database' | 'data' | 'keys' | 'agent'
+export type SettingsPage = 'account' | 'sidebar' | 'general' | 'database' | 'data' | 'keys' | 'agent'
 export type BuiltinPage =
   'home' | 'bank' | 'practice' | 'mistakes' | 'favorites' | 'history' | 'stats'
 export type PluginPage = `plugin:${string}:${string}`
@@ -103,6 +106,7 @@ export interface DesktopActions {
   'window.close': void
   'view.refresh': void
   'view.theme': 'light' | 'dark'
+  'home.layout': HomeLayout
   'sidebar.compact': boolean
   'sidebar.width': number
   'sidebar.reset': void
@@ -113,6 +117,9 @@ export interface DesktopActions {
   'sidebar.move': SidebarMove
   'sidebar.layout': SidebarLayout
   'plugin.enable': { pluginId: string; enabled: boolean }
+  'bank.open': number | null
+  'bank.save': BankInput
+  'question.tags': { id: number; tags: readonly string[] }
   'study.action': Pick<Proposal, 'operation' | 'target'>
   'database.select': DatabaseType
   'data.import': void
