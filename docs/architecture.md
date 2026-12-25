@@ -8,7 +8,7 @@
 
 ## 前端
 
-- `src/main.tsx` 启动 React，注册窗口关闭前的保存流程。应用布局由 `app/App.tsx` 组合，`app/persistence.ts` 负责加载工作区和服务配置。`app/autosave.ts` 只监听持久化字段，串行保存并在失败后退避重试。`app/leave.ts` 统一处理关闭与刷新确认。
+- `src/main.tsx` 启动 React，注册窗口关闭前的保存流程。应用布局由 `app/App.tsx` 组合，`app/persistence.ts` 负责加载工作区和服务配置。`app/autosave.ts` 只监听持久化字段，串行保存并在失败后退避重试。`app/leave.ts` 统一处理关闭与刷新确认。题库和标签不经过自动保存，编辑状态登记在 `stores/edits.ts`，离开前先等待正在进行的保存，再确认是否放弃未保存的修改。
 - `layouts/` 放顶栏和左栏。浮窗放在 `dialogs/`。尚未确定的页面保留标题，待设计确认后再添加页面组件。
 - `features/home/` 管理首页和独立布局编辑页。预览复用首页组件，草稿仅保留在编辑页。保存时通过 `home.layout` 更新工作区，桌面端按当前连接保存，Web 预览保存在本地。
 - 设置搜索在 `dialogs/settingsIndex.ts` 登记每项的分类、名称、别名和条件字段的备用入口。控件通过 `settingTarget(id)` 绑定定位目标。搜索只匹配静态描述，避免索引用户资料和连接凭据。

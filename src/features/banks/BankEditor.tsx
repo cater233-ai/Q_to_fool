@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'reac
 import { X } from 'lucide-react'
 import type { QuestionBank } from '../../contracts/catalog'
 import { commands } from '../../services/commands'
+import { trackEdit } from '../../stores/edits'
 import { useQuestionFilter } from './QuestionFilter'
 import { questionLabel, useQuestions } from '../study/questions'
 
@@ -20,6 +21,14 @@ export function BankEditor({ bank, close }: { bank?: QuestionBank; close: () => 
     el.showModal()
     return () => el.close()
   }, [])
+  const dirty =
+    name !== (bank?.name ?? '') ||
+    description !== (bank?.description ?? '') ||
+    ids.join() !== (bank?.questionIds ?? []).join()
+  useLayoutEffect(() => {
+    trackEdit('bank', saving ? 'saving' : dirty ? 'dirty' : null)
+  }, [saving, dirty])
+  useLayoutEffect(() => () => trackEdit('bank', null), [])
   async function save(e: FormEvent) {
     e.preventDefault()
     if (saving || !name.trim()) return
@@ -40,6 +49,11 @@ export function BankEditor({ bank, close }: { bank?: QuestionBank; close: () => 
       onCancel={(e) => {
         e.preventDefault()
         if (!saving) close()
+      }}
+      onClose={() => {
+        // 连按 Esc 时 Chromium 会忽略 preventDefault 强制关闭，保存结果和错误仍要留在眼前。
+        if (saving || error) dialog.current?.showModal()
+        else close()
       }}
     >
       <form onSubmit={save}>

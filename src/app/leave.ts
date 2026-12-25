@@ -1,7 +1,8 @@
 import { create } from 'zustand'
+import { editsSettled, hasUnsavedEdits, isSavingEdits } from '../stores/edits.ts'
 import { state } from '../stores/workspace.ts'
 
-type Reason = 'pending' | 'unsaved'
+type Reason = 'pending' | 'editing' | 'unsaved'
 type Choice = 'cancel' | 'retry' | 'continue'
 type Destination = 'close' | 'refresh'
 export const useLeave = create<{
@@ -41,10 +42,25 @@ export async function requestLeave(
       (await confirmLeave(destination, 'pending')) !== 'continue'
     )
       return
-    while (!(await flush())) {
-      const choice = await confirmLeave(destination, 'unsaved')
-      if (choice === 'cancel') return
-      if (choice === 'continue') break
+    let dropEdits = false
+    let dropWorkspace = false
+    // 等待期间仍可继续编辑或再次保存，离开前要重新检查。
+    for (;;) {
+      if (isSavingEdits()) {
+        await editsSettled()
+        dropEdits = false
+      }
+      if (!dropEdits && hasUnsavedEdits()) {
+        if ((await confirmLeave(destination, 'editing')) !== 'continue') return
+        dropEdits = true
+      }
+      if (!dropWorkspace && !(await flush())) {
+        const choice = await confirmLeave(destination, 'unsaved')
+        if (choice === 'cancel') return
+        dropWorkspace = choice === 'continue'
+        continue
+      }
+      if (!isSavingEdits() && (dropEdits || !hasUnsavedEdits())) break
     }
     await finish()
   } finally {

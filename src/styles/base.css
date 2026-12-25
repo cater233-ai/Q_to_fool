@@ -119,3 +119,10 @@
   color: var(--accent);
   padding: 12px;
 }
+.app .warning button {
+  pointer-events: auto;
+  width: auto;
+  height: 28px;
+  margin-left: 6px;
+  padding: 0 10px;
+}

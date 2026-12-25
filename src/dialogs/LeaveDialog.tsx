@@ -16,6 +16,11 @@ export function LeaveDialog() {
   if (!prompt) return null
   const action = prompt.destination === 'refresh' ? '刷新' : '关闭'
   const pending = prompt.reason === 'pending'
+  const message = {
+    pending: action + '会中断回复。重新打开会话后可以再次发送。',
+    editing: '题库或标签的修改还没有保存，' + action + '后会丢失。可以取消后回到编辑处保存。',
+    unsaved: warning || '保存已恢复，请重试。',
+  }[prompt.reason]
   return (
     <dialog
       ref={ref}
@@ -29,16 +34,14 @@ export function LeaveDialog() {
       onPointerDown={(e) => e.stopPropagation()}
     >
       <h2 id="leave-title">{pending ? 'Agent 正在回复' : '本地修改尚未保存'}</h2>
-      <p>
-        {pending
-          ? action + '会中断回复。重新打开会话后可以再次发送。'
-          : warning || '保存已恢复，请重试。'}
-      </p>
+      <p>{message}</p>
       <footer>
         <button autoFocus onClick={() => prompt.choose('cancel')}>
           取消
         </button>
-        {!pending && !blocked && <button onClick={() => prompt.choose('retry')}>重试保存</button>}
+        {prompt.reason === 'unsaved' && !blocked && (
+          <button onClick={() => prompt.choose('retry')}>重试保存</button>
+        )}
         <button onClick={() => prompt.choose('continue')}>
           {pending ? '仍然' : '放弃未保存的修改并'}
           {action}

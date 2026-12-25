@@ -3,6 +3,8 @@ import { Home } from '../features/home/Home'
 import { PluginRegion } from '../features/plugins/PluginRegion'
 import { useSetup } from '../features/setup/state'
 import { BankPage } from '../features/banks/BankPage'
+import { TagFailures } from '../features/banks/TagEditor'
+import { useTagEdits } from '../features/banks/tagEdits'
 import type { CSSProperties } from 'react'
 import { AgentChat } from '../features/agent/AgentChat'
 import { LeaveDialog } from '../dialogs/LeaveDialog'
@@ -25,6 +27,7 @@ export function App() {
     profileWarning,
     study: { page },
   } = useApp()
+  const tagsFailed = useTagEdits((s) => Object.values(s).some((edit) => edit?.unseen))
   return (
     <div
       className={'app ' + (compact ? 'compact' : '')}
@@ -89,10 +92,11 @@ export function App() {
               </div>
             </PluginRegion>
           </div>
-          {(saveWarning || profileWarning) && (
+          {(saveWarning || profileWarning || tagsFailed) && (
             <div className="warning" role="alert">
               {saveWarning && <div>{saveWarning}</div>}
               {profileWarning && <div>{profileWarning}</div>}
+              <TagFailures />
             </div>
           )}
           {chat && <AgentChat />}
