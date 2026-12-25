@@ -7,7 +7,7 @@ interface TagEdit {
   text: string
   saving: boolean
   error: string
-  /** 失败时编辑框不在眼前，需要全局提示。草稿保留到重新保存或放弃。 */
+  /** 只控制全局提示。失败的草稿保留到保存成功或主动放弃。 */
   unseen: boolean
 }
 // 保存可能比页面存在得更久，状态按题号放在组件之外。
@@ -15,10 +15,10 @@ export const useTagEdits = create<Record<number, TagEdit | undefined>>(() => ({}
 
 export const tagText = (id: number) => question(id)?.tags.join('，') ?? ''
 
-function set(id: number, edit: TagEdit | undefined) {
+function set(id: number, edit: TagEdit) {
   useTagEdits.setState({ [id]: edit })
-  const dirty = edit && edit.text !== tagText(id)
-  trackEdit('tags:' + id, edit?.saving ? 'saving' : dirty ? 'dirty' : null)
+  const dirty = edit.text !== tagText(id)
+  trackEdit('tags:' + id, edit.saving ? 'saving' : dirty ? 'dirty' : null)
 }
 
 export function editTags(id: number, text = tagText(id)) {
@@ -26,14 +26,28 @@ export function editTags(id: number, text = tagText(id)) {
   set(id, { saving: false, error: '', unseen: false, ...edit, text })
 }
 
-export const discardTags = (id: number) => set(id, undefined)
+export function discardTags(id: number) {
+  const { [id]: edit, ...rest } = useTagEdits.getState()
+  if (!edit) return
+  useTagEdits.setState(rest, true)
+  trackEdit('tags:' + id, null)
+}
+
+export function setTagErrorVisible(id: number, visible: boolean) {
+  const edit = useTagEdits.getState()[id]
+  if (!edit?.error || edit.unseen === !visible) return
+  // 滚动或切页只改变提示位置，不产生新的编辑版本。
+  useTagEdits.setState({ [id]: { ...edit, unseen: !visible } })
+}
 
 export function leaveTags(id: number) {
   const edit = useTagEdits.getState()[id]
-  if (edit && !edit.saving && !edit.unseen) discardTags(id)
+  if (!edit || edit.saving) return
+  if (edit.error) setTagErrorVisible(id, false)
+  else discardTags(id)
 }
 
-export async function saveTags(id: number, visible: () => boolean) {
+export async function saveTags(id: number) {
   const edit = useTagEdits.getState()[id]
   if (!edit || edit.saving) return
   const { text } = edit
@@ -43,6 +57,6 @@ export async function saveTags(id: number, visible: () => boolean) {
     discardTags(id)
   } catch (reason) {
     const error = reason instanceof Error ? reason.message : String(reason)
-    set(id, { text, saving: false, error, unseen: !visible() })
+    set(id, { text, saving: false, error: error || '保存失败', unseen: true })
   }
 }

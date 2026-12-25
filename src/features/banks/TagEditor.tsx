@@ -1,11 +1,38 @@
-import { useEffect, useRef, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, type FormEvent } from 'react'
 import type { Question } from '../../contracts/catalog'
-import { discardTags, editTags, leaveTags, saveTags, useTagEdits } from './tagEdits'
+import {
+  discardTags,
+  editTags,
+  leaveTags,
+  saveTags,
+  setTagErrorVisible,
+  useTagEdits,
+} from './tagEdits'
 
 export function TagEditor({ question: { id } }: { question: Question }) {
-  const form = useRef<HTMLFormElement>(null)
+  const alert = useRef<HTMLSpanElement>(null)
   const edit = useTagEdits((s) => s[id])
   useEffect(() => () => leaveTags(id), [id])
+  useLayoutEffect(() => {
+    const message = alert.current
+    if (!message) return
+    // 检查错误文字本身，表单仍在 DOM 中时也可能被折叠或滚出题库。
+    const { left, top, width, height } = message.getBoundingClientRect()
+    // 首帧就选好提示位置，避免可见的错误在右下角闪一下。
+    setTagErrorVisible(
+      id,
+      document.elementFromPoint(left + width / 2, top + height / 2) === message,
+    )
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (alert.current === message)
+          setTagErrorVisible(id, entries.at(-1)!.intersectionRatio >= 0.5)
+      },
+      { threshold: 0.5 },
+    )
+    observer.observe(message)
+    return () => observer.disconnect()
+  }, [id, edit?.error])
   if (!edit)
     return (
       <div className="tag-editor">
@@ -15,10 +42,10 @@ export function TagEditor({ question: { id } }: { question: Question }) {
   const { text, saving, error } = edit
   function save(e: FormEvent) {
     e.preventDefault()
-    void saveTags(id, () => !!form.current?.checkVisibility())
+    void saveTags(id)
   }
   return (
-    <form className="tag-editor" ref={form} onSubmit={save}>
+    <form className="tag-editor" onSubmit={save}>
       <input
         autoFocus
         name="tags"
@@ -35,7 +62,11 @@ export function TagEditor({ question: { id } }: { question: Question }) {
         取消
       </button>
       <small>用逗号分隔标签，修改会同步到引用这道题的所有题库。</small>
-      {error && <span role="alert">{error}</span>}
+      {error && (
+        <span ref={alert} role="alert">
+          {error}
+        </span>
+      )}
     </form>
   )
 }

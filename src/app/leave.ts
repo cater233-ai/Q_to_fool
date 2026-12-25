@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { editsSettled, hasUnsavedEdits, isSavingEdits } from '../stores/edits.ts'
+import { editsSettled, isSavingEdits, latestDirtyRevision } from '../stores/edits.ts'
 import { state } from '../stores/workspace.ts'
 
 type Reason = 'pending' | 'editing' | 'unsaved'
@@ -42,17 +42,20 @@ export async function requestLeave(
       (await confirmLeave(destination, 'pending')) !== 'continue'
     )
       return
-    let dropEdits = false
+    let discardedThrough = 0
     let dropWorkspace = false
     // 等待期间仍可继续编辑或再次保存，离开前要重新检查。
     for (;;) {
       if (isSavingEdits()) {
         await editsSettled()
-        dropEdits = false
+        continue
       }
-      if (!dropEdits && hasUnsavedEdits()) {
+      const revision = latestDirtyRevision()
+      if (revision > discardedThrough) {
         if ((await confirmLeave(destination, 'editing')) !== 'continue') return
-        dropEdits = true
+        // 用户只能确认放弃弹窗出现前已有的修改。
+        discardedThrough = revision
+        continue
       }
       if (!dropWorkspace && !(await flush())) {
         const choice = await confirmLeave(destination, 'unsaved')
@@ -60,7 +63,7 @@ export async function requestLeave(
         dropWorkspace = choice === 'continue'
         continue
       }
-      if (!isSavingEdits() && (dropEdits || !hasUnsavedEdits())) break
+      if (!isSavingEdits() && latestDirtyRevision() <= discardedThrough) break
     }
     await finish()
   } finally {

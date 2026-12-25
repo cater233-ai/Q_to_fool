@@ -27,7 +27,7 @@ export function BankEditor({ bank, close }: { bank?: QuestionBank; close: () => 
     ids.join() !== (bank?.questionIds ?? []).join()
   useLayoutEffect(() => {
     trackEdit('bank', saving ? 'saving' : dirty ? 'dirty' : null)
-  }, [saving, dirty])
+  }, [saving, dirty, name, description, ids])
   useLayoutEffect(() => () => trackEdit('bank', null), [])
   async function save(e: FormEvent) {
     e.preventDefault()
@@ -68,6 +68,7 @@ export function BankEditor({ bank, close }: { bank?: QuestionBank; close: () => 
           <input
             autoFocus
             required
+            disabled={saving}
             value={name}
             maxLength={60}
             onChange={(e) => setName(e.target.value)}
@@ -76,6 +77,7 @@ export function BankEditor({ bank, close }: { bank?: QuestionBank; close: () => 
         <label>
           介绍
           <textarea
+            disabled={saving}
             rows={2}
             maxLength={500}
             value={description}
@@ -89,6 +91,7 @@ export function BankEditor({ bank, close }: { bank?: QuestionBank; close: () => 
             <label key={q.id} title={[q.text, q.tags.join(' · ')].join('\n')}>
               <input
                 type="checkbox"
+                disabled={saving}
                 checked={selected.has(q.id)}
                 onChange={(e) =>
                   setIds(e.target.checked ? [...ids, q.id] : ids.filter((id) => id !== q.id))
